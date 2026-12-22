@@ -256,3 +256,67 @@ All primary keys and foreign keys were successfully created and validated.
 ## 8. Project Objective
 
 The ultimate goal is to transform raw retail data into meaningful business insights that can support better sales planning, inventory management, promotional strategies, and store performance evaluation.
+
+
+
+
+# SQL Business Questions
+
+## Phase 1 — Basic Sales Analysis
+
+1. How many sales records are stored in the dataset?
+2. How many unique stores and departments are included in the dataset?
+3. What is the date range covered by the dataset?
+4. What are the total, average, minimum, and maximum weekly sales?
+5. What are the total sales for each store?
+6. What are the total sales for each department?
+7. Which are the top 10 stores with the highest total sales?
+8. Which are the top 10 departments with the highest total sales?
+
+## Phase 2 — Store & Department Performance
+
+9. What is the average weekly sales amount for each store?
+10. What percentage of total sales does each store contribute?
+11. What are the total sales for each store type (A, B, and C)?
+12. What is the average weekly sales amount for each store type?
+13. Which department generates the highest sales in each store?
+14. Which department generates the lowest sales in each store?
+15. What is the sales difference between the highest-performing and lowest-performing stores?
+16. Is there a relationship between store size and total sales?
+
+## Phase 3 — Time Series & Seasonality Analysis
+
+17. What are the total sales for each year?
+18. What are the total sales for each month?
+19. Which month has the highest sales in each year?
+20. How do weekly sales change over time?
+21. Which week has the highest sales for each store?
+22. How much did weekly sales increase or decrease compared to the previous week?
+23. What is the four-week moving average of sales for each store?
+24. Are there recurring seasonal patterns in weekly sales throughout the year?
+
+## Phase 4 — Holiday & Markdown Impact Analysis
+
+25. What are the total sales during holiday and non-holiday weeks?
+26. How does average weekly sales differ between holiday and non-holiday weeks?
+27. What percentage of each store's total sales occurs during holiday weeks?
+28. How do sales differ between weeks with and without markdown activity?
+29. Which markdown variable appears to have the strongest relationship with weekly sales?
+30. How do temperature and fuel price changes relate to weekly sales?
+31. How can we investigate the relationship between CPI, unemployment, and weekly sales?
+
+## Phase 5 — Advanced Sales Analytics
+
+32. What is the median weekly sales amount for each store?
+33. How does the standard deviation of weekly sales vary across stores?
+34. Which stores have the highest sales variability?
+35. How can unusually high and low weekly sales values be identified?
+36. What is each store's cumulative contribution to total sales?
+37. Which stores account for 80% of total sales?
+38. What is each department's contribution and cumulative contribution to total sales?
+39. How can stores be classified into performance groups based on their sales?
+40. Based on the analysis, which stores require special attention and why?
+
+---
+
+
