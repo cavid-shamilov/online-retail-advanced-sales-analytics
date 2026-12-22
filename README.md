@@ -264,14 +264,83 @@ The ultimate goal is to transform raw retail data into meaningful business insig
 
 ## Phase 1 — Basic Sales Analysis
 
-1. How many sales records are stored in the dataset?
-2. How many unique stores and departments are included in the dataset?
-3. What is the date range covered by the dataset?
-4. What are the total, average, minimum, and maximum weekly sales?
-5. What are the total sales for each store?
-6. What are the total sales for each department?
-7. Which are the top 10 stores with the highest total sales?
-8. Which are the top 10 departments with the highest total sales?
+**1. How many sales records are stored in the dataset?**
+
+```sql
+select count(*) as [Number of Sales Records]
+from sales
+```
+
+**2. How many unique stores and departments are included in the dataset?**
+
+```sql
+select count(distinct store) as Unique_Store,
+count(distinct dept) as Unique_Departmens
+from sales
+```
+
+**3. What is the date range covered by the dataset?**  
+
+```sql
+select min(date) as min_date,
+max(date) as max_date
+from sales
+```
+
+**4. What are the total, average, minimum, and maximum weekly sales?**
+
+```sql
+select 
+cast(sum(weekly_sales) as decimal(18,2)) as Total_Weekly_Sales,
+min(weekly_sales) as min_weekly_sales,
+max(weekly_sales) as max_weekly_sales,
+cast(avg(weekly_sales)  as decimal(18,2)) as avg_weekly_sales
+from sales
+```
+
+**5. What are the total sales for each store?**
+
+```sql
+select
+Store,
+cast(sum(Weekly_Sales) as decimal(18,2)) as Total_Sales
+from sales
+group by Store
+order by Total_Sales desc;
+```
+
+**6. What are the total sales for each department?**
+
+```sql
+select 
+dept,
+cast(sum(weekly_sales) as decimal(18,2)) as Total_Weekly_Sales
+from sales
+group by dept
+order by Total_Weekly_Sales desc
+```
+
+**7. Which are the top 10 stores with the highest total sales?**
+
+```sql
+select top 10
+store,
+cast(sum(weekly_sales) as decimal(18,2)) as Total_Weekly_Sales
+from sales
+group by store
+order by Total_Weekly_Sales desc
+```
+
+**8. Which are the top 10 departments with the highest total sales?**
+
+```sql
+select top 10
+dept,
+cast(sum(weekly_sales) as decimal(18,2)) as Total_Weekly_Sales
+from sales
+group by dept
+order by Total_Weekly_Sales desc
+```
 
 ## Phase 2 — Store & Department Performance
 
