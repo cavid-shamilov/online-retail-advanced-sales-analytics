@@ -1,10 +1,10 @@
-# retail-advanced-sales-analytics
+# Walmart Retail Data Analytics
 
 ## 1. Project Overview
 
-This project analyzes Walmart retail sales data using SQL Server, with the goal of exploring sales performance, seasonality, forecasting, holiday effects, markdown impact, and store and department performance.
+This project focuses on analyzing Walmart retail sales data using SQL Server. The main objective is to identify sales patterns, understand store and department performance, evaluate seasonal trends, and investigate the impact of holidays and markdowns on weekly sales.
 
-The dataset contains weekly sales information from 45 Walmart stores, covering the period from February 2010 to November 2012.
+The project uses historical weekly sales data from 45 Walmart stores, covering the period from February 2010 to November 2012.
 
 **Dataset:** [Walmart Retail Data Analytics – Kaggle](https://www.kaggle.com/datasets/manjeetsingh/retaildataset)
 
@@ -12,60 +12,109 @@ The dataset contains weekly sales information from 45 Walmart stores, covering t
 
 **Tools:** SQL Server, SQL Server Management Studio (SSMS)
 
-## 2. Dataset Structure
+## 2. Dataset Description
 
-The project dataset consists of three CSV files:
+The dataset consists of three CSV files:
 
-| Table | Description |
+| Table | Description | Records |
+|---|---|---:|
+| `sales` | Weekly sales data for individual stores and departments | 421,570 |
+| `features` | Store-level external factors, including temperature, fuel prices, markdowns, CPI, unemployment, and holiday indicators | 8,190 |
+| `stores` | Store-level information, including store type and size | 45 |
+| **Total** | | **429,805** |
+
+## 3. Database Schema and Relationships
+
+The database contains three tables connected through primary and foreign keys.
+
+### Primary Keys
+
+| Table | Primary Key |
 |---|---|
-| `features` | Store-level information, including temperature, fuel prices, markdowns, CPI, unemployment, and holiday indicators. |
-| `sales` | Weekly sales records for individual stores and departments. |
-| `stores` | Store-level information, including store type and size. |
+| `sales` | `Store, Dept, Date` |
+| `features` | `Store, Date` |
+| `stores` | `Store` |
 
-*The `stores` table is pending data preparation.*
+### Foreign Keys
 
-## 3. Data Preparation — Features Table
+| Foreign Key | Referencing Table | Referenced Table |
+|---|---|---|
+| `FK_sales_features` | `sales (Store, Date)` | `features (Store, Date)` |
+| `FK_sales_stores` | `sales (Store)` | `stores (Store)` |
 
-### Initial Import
-- Imported all columns as `NVARCHAR(100)`.
-- Total records: **8,190**.
+Both foreign keys were successfully created and validated. SQL Server confirmed that they are enabled and trusted.
+
+## 4. Data Preparation and Cleaning
+
+### 4.1 Features Table
+
+**Initial Import**
+- Imported 8,190 records.
 - Created a backup table: `dbo.features_backup`.
+- Initial columns were imported as `NVARCHAR(100)`.
 
-### Data Cleaning
-- Converted `Store` to `INT`.
-- Converted `Date` to `DATE` using `TRY_CONVERT` with style `103` (DD/MM/YYYY).
-- Converted `Temperature`, `Fuel_Price`, `MarkDown1`–`MarkDown5`, `CPI`, and `Unemployment` to `FLOAT`.
-- Converted `IsHoliday` to `BIT`.
-- Replaced `'NA'` values in `MarkDown1`–`MarkDown5`, `CPI`, and `Unemployment` with `NULL`.
+**Data Type Conversion**
+
+| Column | Final Data Type | Allow NULL |
+|---|---|---|
+| `Store` | INT | No |
+| `Date` | DATE | No |
+| `Temperature` | FLOAT | No |
+| `Fuel_Price` | FLOAT | No |
+| `MarkDown1` | FLOAT | Yes |
+| `MarkDown2` | FLOAT | Yes |
+| `MarkDown3` | FLOAT | Yes |
+| `MarkDown4` | FLOAT | Yes |
+| `MarkDown5` | FLOAT | Yes |
+| `CPI` | FLOAT | Yes |
+| `Unemployment` | FLOAT | Yes |
+| `IsHoliday` | BIT | No |
+
+**Cleaning and Validation**
+- Replaced `'NA'` values in markdown, CPI, and unemployment columns with `NULL`.
+- Converted dates using `TRY_CONVERT` with style `103` (DD/MM/YYYY).
 - Successfully converted all 8,190 date values.
 - No duplicate `(Store, Date)` combinations were found.
-
-### Final Data Validation
-- Total records: **8,190**
-- Holiday records (`IsHoliday = 1`): **585**
-- Non-holiday records (`IsHoliday = 0`): **7,605**
-- `Store` and `Date` are NOT NULL.
 - Created composite primary key: `PK_features (Store, Date)`.
 
-## 4. Data Preparation — Sales Table
+**Holiday Distribution**
 
-### Initial Import
-- Imported all columns as `NVARCHAR(100)`.
-- Total records: **421,570**.
+| IsHoliday | Records |
+|---|---:|
+| 0 | 7,605 |
+| 1 | 585 |
+| **Total** | **8,190** |
+
+### 4.2 Sales Table
+
+**Initial Import**
+- Imported 421,570 records.
 - Created a backup table: `dbo.sales_backup`.
+- Initial columns were imported as `NVARCHAR(100)`.
 
-### Data Cleaning
+**Data Type Conversion**
+
+| Column | Final Data Type | Allow NULL |
+|---|---|---|
+| `Store` | INT | No |
+| `Dept` | INT | No |
+| `Date` | DATE | No |
+| `Weekly_Sales` | FLOAT | No |
+| `IsHoliday` | BIT | No |
+
+**Cleaning and Validation**
 - Converted `Store` and `Dept` to `INT`.
-- Converted `Date` to `DATE` using style `103` (DD/MM/YYYY).
-- Converted `Weekly_Sales` to `FLOAT`.
-- Converted `IsHoliday` to `BIT`.
+- Converted `Date` to `DATE` using style `103`.
 - Successfully converted all 421,570 date values.
-- No invalid values were found in the initial type-conversion checks.
+- Converted `Weekly_Sales` to `FLOAT`.
+- Converted `IsHoliday` from TRUE/FALSE to BIT (1/0).
+- No invalid values were found during the initial data type conversion checks.
 - No duplicate `(Store, Dept, Date)` combinations were found.
+- Created composite primary key: `PK_sales (Store, Dept, Date)`.
 
-### Sales Data Quality Checks
+**Sales Data Quality Analysis**
 
-| Check | Result |
+| Metric | Result |
 |---|---:|
 | Total records | 421,570 |
 | Unique stores | 45 |
@@ -73,70 +122,137 @@ The project dataset consists of three CSV files:
 | Negative sales records | 1,285 |
 | Zero sales records | 73 |
 | Positive sales records | 420,212 |
-| Missing values in initial audit | 0 |
 
-**Negative and Zero Sales Investigation**
-
-Negative sales values were retained after investigation rather than automatically deleted. They appeared across multiple stores, departments, and dates.
-
-Zero-sales records were also retained because they may represent legitimate periods with no recorded sales.
-
-### Weekly Sales Profile
+**Weekly Sales Statistics**
 
 | Metric | Value |
 |---|---:|
-| Minimum Weekly Sales | -4,988.94 |
-| Maximum Weekly Sales | 693,099.36 |
-| Average Weekly Sales | 15,981.26 |
+| Minimum | -4,988.94 |
+| Maximum | 693,099.36 |
+| Average | 15,981.26 |
 | Total Weekly Sales | 6,737,218,987.11 |
 
-### Final Data Validation
-- Created composite primary key: `PK_sales (Store, Dept, Date)`.
-- All columns are NOT NULL.
-- Verified that all sales records have matching store/date records in `features`.
+**Negative and Zero Sales Investigation**
 
-## 5. Relationships and Referential Integrity
+Negative sales records were investigated before making any cleaning decisions. They were distributed across multiple stores, departments, and dates rather than being isolated to a specific group.
 
-Created a foreign key between `sales` and `features`:
+Therefore, negative sales values were retained instead of being automatically deleted.
 
-`FK_sales_features`
+Zero-sales records were also retained because they may represent legitimate periods without recorded sales.
 
-**Relationship:**
+### 4.3 Stores Table
+
+**Initial Import**
+- Imported 45 records.
+- Assigned appropriate data types during the initial import.
+
+**Final Data Types**
+
+| Column | Data Type | Allow NULL |
+|---|---|---|
+| `Store` | INT | No |
+| `Type` | VARCHAR(1) | No |
+| `Size` | INT | No |
+
+**Cleaning and Validation**
+- Confirmed that all 45 store IDs are unique.
+- Confirmed that there are no NULL values in the three columns.
+- Identified three distinct store types: A, B, and C.
+- Created primary key: `PK_stores (Store)`.
+
+**Store Type Analysis**
+
+| Store Type | Store Count | Minimum Size | Maximum Size | Average Size |
+|---|---:|---:|---:|---:|
+| A | 22 | 39,690 | 219,622 | 177,247.73 |
+| B | 17 | 34,875 | 140,167 | 101,190.71 |
+| C | 6 | 39,690 | 42,988 | 40,541.67 |
+| **Total** | **45** | | | |
+
+**Initial Observations**
+- Type A represents the largest group, with 22 stores.
+- Type B stores have an average size of approximately 101,191.
+- Type C stores are the smallest group, with 6 stores.
+- The average size of Type A stores is approximately 4.4 times that of Type C stores.
+
+## 5. Referential Integrity and Relationship Validation
+
+After creating the primary and foreign keys, additional validation queries were executed.
+
+### Sales and Features Relationship
+
+Relationship:
 
 `dbo.sales (Store, Date)` → `dbo.features (Store, Date)`
-
-This relationship ensures that every sales record references an existing store/date combination in the features table.
-
-### Relationship Validation
 
 | Validation | Result |
 |---|---:|
 | Total sales records checked | 421,570 |
-| Sales records without matching features | 0 |
+| Records without matching features | 0 |
 | IsHoliday mismatches | 0 |
 
-Both relationship coverage and holiday consistency checks passed successfully.
+All sales records have a corresponding store/date record in the features table.
 
-## 6. Current Progress
+The `IsHoliday` values were also consistent between both tables.
 
-- [x] Import and clean `features`
-- [x] Validate `features`
-- [x] Create `features` primary key
-- [x] Import and clean `sales`
-- [x] Validate `sales`
-- [x] Create `sales` primary key
-- [x] Create foreign key between `sales` and `features`
-- [x] Validate relationship coverage
-- [x] Validate `IsHoliday` consistency
-- [ ] Import and clean `stores`
-- [ ] Final database-wide validation
+### Sales and Stores Relationship
+
+Relationship:
+
+`dbo.sales (Store)` → `dbo.stores (Store)`
+
+| Validation | Result |
+|---|---:|
+| Total sales records checked | 421,570 |
+| Unique stores in sales | 45 |
+| Matched stores | 45 |
+| Unmatched sales records | 0 |
+
+All 45 stores referenced in the sales table exist in the stores table.
+
+## 6. Final Database Validation
+
+The final row count verification confirmed that all three tables retained their expected record counts.
+
+| Table | Final Records |
+|---|---:|
+| `features` | 8,190 |
+| `sales` | 421,570 |
+| `stores` | 45 |
+| **Total** | **429,805** |
+
+All primary keys and foreign keys were successfully created and validated.
+
+## 7. Project Progress
+
+### Completed
+- [x] Dataset selection and download
+- [x] Database creation
+- [x] Import of all three CSV files
+- [x] Data type conversion
+- [x] Missing value investigation
+- [x] Duplicate record checks
+- [x] Negative and zero sales investigation
+- [x] Primary key creation
+- [x] Foreign key creation
+- [x] Referential integrity validation
+- [x] Holiday consistency validation
+- [x] Store type analysis
+- [x] Final row count verification
+
+### Upcoming Analysis
 - [ ] Exploratory Data Analysis (EDA)
-- [ ] Sales performance analysis
-- [ ] Seasonality analysis
-- [ ] Forecasting
-- [ ] Holiday and markdown impact analysis
+- [ ] Overall sales performance analysis
 - [ ] Store and department performance analysis
+- [ ] Seasonality analysis
+- [ ] Sales forecasting
+- [ ] Target vs Actual analysis
+- [ ] Variance analysis
+- [ ] Holiday impact analysis
+- [ ] Markdown impact analysis
+- [ ] Statistical sales analysis
 - [ ] Business insights and recommendations
 
+## 8. Project Objective
 
-
+The ultimate goal is to transform raw retail data into meaningful business insights that can support better sales planning, inventory management, promotional strategies, and store performance evaluation.
