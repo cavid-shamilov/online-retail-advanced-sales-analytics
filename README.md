@@ -344,8 +344,27 @@ order by Total_Weekly_Sales desc
 
 ## Phase 2 — Store & Department Performance
 
-9. What is the average weekly sales amount for each store?
-10. What percentage of total sales does each store contribute?
+**9. What is the average weekly sales amount for each store?**
+
+```sql
+WITH Store_Weekly_Sales AS
+(
+    SELECT
+        Store,
+        Date,
+        SUM(Weekly_Sales) AS Weekly_Total
+    FROM sales
+    GROUP BY Store, Date
+)
+SELECT
+    Store,
+    CAST(AVG(Weekly_Total) AS DECIMAL(18,2)) AS Avg_Weekly_Sales
+FROM Store_Weekly_Sales
+GROUP BY Store
+ORDER BY Avg_Weekly_Sales DESC;
+```
+
+**10. What percentage of total sales does each store contribute?**
 
 ```sql
 select
@@ -358,12 +377,46 @@ group by Store
 order by Store_Sales desc
 ```
 
-12. What are the total sales for each store type (A, B, and C)?
-13. What is the average weekly sales amount for each store type?
-14. Which department generates the highest sales in each store?
-15. Which department generates the lowest sales in each store?
-16. What is the sales difference between the highest-performing and lowest-performing stores?
-17. Is there a relationship between store size and total sales?
+**11. What are the total sales for each store type (A, B, and C)?**
+
+```sql
+select
+type,
+sum(weekly_Sales) as Total_Sales
+from sales as sa
+inner join stores as st
+on sa.store=st.store
+group by type
+order by Total_Sales desc
+```
+
+**12. What is the average weekly sales amount for each store type?**
+
+```sql
+WITH Store_Weekly_Sales AS
+(
+    SELECT
+        sa.Store,
+        st.Type,
+        sa.Date,
+        SUM(sa.Weekly_Sales) AS Weekly_Total
+    FROM sales AS sa
+    INNER JOIN stores AS st
+        ON sa.Store = st.Store
+    GROUP BY sa.Store, st.Type, sa.Date
+)
+SELECT
+    Type,
+    CAST(AVG(Weekly_Total) AS DECIMAL(18,2)) AS Avg_Weekly_Sales
+FROM Store_Weekly_Sales
+GROUP BY Type
+ORDER BY Avg_Weekly_Sales DESC;
+```
+
+15. Which department generates the highest sales in each store?
+16. Which department generates the lowest sales in each store?
+17. What is the sales difference between the highest-performing and lowest-performing stores?
+18. Is there a relationship between store size and total sales?
 
 ## Phase 3 — Time Series & Seasonality Analysis
 
