@@ -346,12 +346,24 @@ order by Total_Weekly_Sales desc
 
 9. What is the average weekly sales amount for each store?
 10. What percentage of total sales does each store contribute?
-11. What are the total sales for each store type (A, B, and C)?
-12. What is the average weekly sales amount for each store type?
-13. Which department generates the highest sales in each store?
-14. Which department generates the lowest sales in each store?
-15. What is the sales difference between the highest-performing and lowest-performing stores?
-16. Is there a relationship between store size and total sales?
+
+```sql
+select
+store,
+sum(weekly_Sales) as Store_Sales,
+sum(sum(weekly_sales)) over () as Total_Sales,
+cast(sum(weekly_Sales) * 100.0 / sum(sum(weekly_Sales)) over () as decimal(18, 2)) as Contribution_Pct
+from sales
+group by Store
+order by Store_Sales desc
+```
+
+12. What are the total sales for each store type (A, B, and C)?
+13. What is the average weekly sales amount for each store type?
+14. Which department generates the highest sales in each store?
+15. Which department generates the lowest sales in each store?
+16. What is the sales difference between the highest-performing and lowest-performing stores?
+17. Is there a relationship between store size and total sales?
 
 ## Phase 3 — Time Series & Seasonality Analysis
 
