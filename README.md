@@ -413,10 +413,72 @@ GROUP BY Type
 ORDER BY Avg_Weekly_Sales DESC;
 ```
 
-15. Which department generates the highest sales in each store?
-16. Which department generates the lowest sales in each store?
-17. What is the sales difference between the highest-performing and lowest-performing stores?
-18. Is there a relationship between store size and total sales?
+**13. Which department generates the highest sales in each store**?
+
+```sql
+with Total as(
+select store,
+dept,
+sum(weekly_sales) as Total_Sales,
+rank() over(partition by store order by sum(weekly_sales) desc) as Rank_No
+from sales
+group by store,dept
+)
+
+select  store,
+dept,
+Total_Sales,
+Rank_No
+from Total
+where Rank_No=1
+```
+
+**14. Which department generates the lowest sales in each store?**
+
+```sql
+with Total as(
+select store,
+dept,
+sum(weekly_sales) as Total_Sales,
+rank() over(partition by store order by sum(weekly_sales) asc) as Rank_No
+from sales
+group by store,dept
+)
+
+select  store,
+dept,
+Total_Sales,
+Rank_No
+from Total
+where Rank_No=1
+```
+
+**15. What is the sales difference between the highest-performing and lowest-performing stores?**
+
+```sql
+with Total as(
+select store,
+sum(weekly_sales) as Total_Sales
+from sales 
+group by store
+)
+select 
+max(total_sales)-min(total_sales) as Sales_Difference
+from Total
+```
+
+**16. Is there a relationship between store size and total sales?**
+
+```sql
+select sa.store,
+st.size,
+cast(sum(weekly_sales) as decimal(18,2)) as [Total Sales]
+from sales as sa
+inner join stores as st
+on sa.store=st.store
+group by sa.store,st.size
+order by size desc
+```
 
 ## Phase 3 — Time Series & Seasonality Analysis
 
