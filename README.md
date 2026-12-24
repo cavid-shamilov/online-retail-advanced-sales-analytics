@@ -523,9 +523,99 @@ where Rank_No=1
 ```
 
 **20. How do weekly sales change over time?**
+
+```sql
+select 
+date,
+cast(sum(weekly_sales) as decimal(18,2)) as Total_Sales
+from sales
+group by date
+order by date
+```
+
 **21. Which week has the highest sales for each store?**
+```
+WITH Weekly_Sales_By_Store AS (
+SELECT
+store,
+[date],
+CAST(SUM(weekly_sales) AS DECIMAL(18, 2)) AS Total_Sales
+FROM sales
+GROUP BY
+store,
+[date]
+),
+Ranked_Weeks AS (
+SELECT
+store,
+[date],
+Total_Sales,
+RANK() OVER (
+PARTITION BY store
+ORDER BY Total_Sales DESC
+) AS Rank_No
+FROM Weekly_Sales_By_Store
+)
+SELECT
+store,
+[date] AS Best_Week,
+Total_Sales,
+Rank_No
+FROM Ranked_Weeks
+WHERE Rank_No = 1
+ORDER BY store, [date];
+```
+
 **22. How much did weekly sales increase or decrease compared to the previous week?**
+
+```sql
+WITH Weekly_Sales AS (
+SELECT
+Date,
+CAST(SUM(Weekly_Sales) AS DECIMAL(18,2)) AS Total_Sales
+FROM sales
+GROUP BY Date
+),
+Previous_Week AS (
+SELECT
+Date,
+Total_Sales,
+LAG(Total_Sales) OVER (ORDER BY Date) AS Previous_Week_Sales
+FROM Weekly_Sales
+)
+SELECT
+Date,
+Total_Sales,
+Previous_Week_Sales,
+CAST(
+Total_Sales - Previous_Week_Sales
+AS DECIMAL(18,2)
+) AS Sales_Difference
+FROM Previous_Week
+ORDER BY Date;
+```
+
 **23. What is the four-week moving average of sales for each store?**
+
+```sql
+WITH Moving_Average AS (
+SELECT
+store,
+[date],
+CAST(SUM(weekly_sales) AS DECIMAL(18, 2)) AS Total_Sales
+FROM sales
+GROUP BY
+store,
+[date]
+)
+SELECT
+store,
+[date],
+Total_Sales,
+cast(AVG(Total_Sales) OVER (PARTITION BY Store ORDER BY Date ROWS BETWEEN 3 PRECEDING AND CURRENT ROW) as decimal(18,2)) AS Average_Moving_Sales
+FROM Moving_Average
+```
+
 **24. Are there recurring seasonal patterns in weekly sales throughout the year?**
 
 ## Phase 4 — Holiday & Markdown Impact Analysis
