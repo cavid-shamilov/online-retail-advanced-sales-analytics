@@ -482,14 +482,51 @@ order by size desc
 
 ## Phase 3 — Time Series & Seasonality Analysis
 
-17. What are the total sales for each year?
-18. What are the total sales for each month?
-19. Which month has the highest sales in each year?
-20. How do weekly sales change over time?
-21. Which week has the highest sales for each store?
-22. How much did weekly sales increase or decrease compared to the previous week?
-23. What is the four-week moving average of sales for each store?
-24. Are there recurring seasonal patterns in weekly sales throughout the year?
+**17. What are the total sales for each year?**
+
+```sql
+select datepart(year, date) as [Year],
+cast(sum(weekly_Sales) as decimal(18,2)) as [Total Sales]
+from sales 
+group by datepart(year, date)
+```
+
+**18. What are the total sales for each month?**
+
+```sql
+select datename(month, date) as [Month],
+cast(sum(weekly_Sales) as decimal(18,2)) as [Total Sales]
+from sales 
+group by month(date),
+datename(month, date)
+order by month(date)
+```
+
+**19. Which month has the highest sales in each year?**
+
+```sql
+with Total as(
+select year(date) as [Year],
+datename(month, date) as [Month],
+cast(sum(weekly_sales) as decimal(18,2)) as Total_Sales,
+rank() over(partition by year(DATE) order by sum(weekly_sales) desc) as Rank_No
+from sales
+group by year(date),datename(month, date)
+)
+
+select  Year,
+Month,
+Total_Sales,
+Rank_No
+from Total
+where Rank_No=1
+```
+
+**20. How do weekly sales change over time?**
+**21. Which week has the highest sales for each store?**
+**22. How much did weekly sales increase or decrease compared to the previous week?**
+**23. What is the four-week moving average of sales for each store?**
+**24. Are there recurring seasonal patterns in weekly sales throughout the year?**
 
 ## Phase 4 — Holiday & Markdown Impact Analysis
 
