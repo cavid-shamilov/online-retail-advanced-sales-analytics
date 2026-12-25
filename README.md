@@ -618,15 +618,117 @@ FROM Moving_Average
 
 **24. Are there recurring seasonal patterns in weekly sales throughout the year?**
 
+```sql
+select
+year(date) as [Year],
+datepart(week, date) as Week_No,
+cast(sum(Weekly_Sales) as decimal(18,2)) as Total_Sales
+from sales
+group by
+year(date),
+datepart(week, date)
+order by
+[Year],
+Week_No
+```
+
 ## Phase 4 — Holiday & Markdown Impact Analysis
 
-25. What are the total sales during holiday and non-holiday weeks?
-26. How does average weekly sales differ between holiday and non-holiday weeks?
-27. What percentage of each store's total sales occurs during holiday weeks?
-28. How do sales differ between weeks with and without markdown activity?
-29. Which markdown variable appears to have the strongest relationship with weekly sales?
-30. How do temperature and fuel price changes relate to weekly sales?
-31. How can we investigate the relationship between CPI, unemployment, and weekly sales?
+**25. What are the total sales during holiday and non-holiday weeks?**
+
+```sql
+select IsHoliday,
+cast(sum(weekly_sales) as decimal(18,2))  as Total_Sales 
+from sales 
+group by IsHoliday
+```
+
+**26. How does average weekly sales differ between holiday and non-holiday weeks?**
+
+```sql
+WITH Weekly_Totals AS (
+SELECT
+[date],
+IsHoliday,
+SUM(weekly_sales) AS Total_Weekly_Sales
+FROM sales
+GROUP BY [date], IsHoliday
+)
+SELECT
+CAST(AVG(CASE WHEN IsHoliday = 1 THEN Total_Weekly_Sales END) AS DECIMAL(18, 2)) AS Avg_Holiday_Sales,
+CAST(AVG(CASE WHEN IsHoliday = 0 THEN Total_Weekly_Sales END) AS DECIMAL(18, 2)) AS Avg_Non_Holiday_Sales,
+CAST(
+AVG(CASE WHEN IsHoliday = 1 THEN Total_Weekly_Sales END) -
+AVG(CASE WHEN IsHoliday = 0 THEN Total_Weekly_Sales END)
+AS DECIMAL(18, 2)
+) AS Sales_Difference
+FROM Weekly_Totals;
+```
+
+**27. What percentage of each store's total sales occurs during holiday weeks?**
+
+```sql
+WITH Store_Holiday_Sales AS (
+SELECT
+store,
+IsHoliday,
+SUM(weekly_sales) AS Holiday_Or_Regular_Sales
+FROM sales
+GROUP BY store, IsHoliday
+),
+Store_Totals AS (
+SELECT
+store,
+IsHoliday,
+Holiday_Or_Regular_Sales,
+SUM(Holiday_Or_Regular_Sales) OVER (PARTITION BY store) AS Total_Store_Sales
+FROM Store_Holiday_Sales
+)
+SELECT
+store,
+CAST(SUM(CASE WHEN IsHoliday = 1 THEN Holiday_Or_Regular_Sales ELSE 0 END) AS DECIMAL(18, 2)) AS Holiday_Sales,
+CAST(MAX(Total_Store_Sales) AS DECIMAL(18, 2)) AS Total_Store_Sales,
+CAST(
+SUM(CASE WHEN IsHoliday = 1 THEN Holiday_Or_Regular_Sales ELSE 0 END) * 100.0 /
+NULLIF(MAX(Total_Store_Sales), 0)
+AS DECIMAL(5, 2)
+) AS Holiday_Pct
+FROM Store_Totals
+GROUP BY store
+ORDER BY store
+```
+
+**28. How do sales differ between weeks with and without markdown activity?**
+
+```sql
+
+
+
+```
+
+**29. Which markdown variable appears to have the strongest relationship with weekly sales?**
+
+```sql
+
+
+
+```
+
+**30. How do temperature and fuel price changes relate to weekly sales?**
+
+```sql
+
+
+
+```
+
+**31. How can we investigate the relationship between CPI, unemployment, and weekly sales?**
+
+```sql
+
+
+
+```
 
 ## Phase 5 — Advanced Sales Analytics
 
