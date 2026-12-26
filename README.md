@@ -701,23 +701,184 @@ ORDER BY store
 **28. How do sales differ between weeks with and without markdown activity?**
 
 ```sql
+WITH Markdown_Weekly_Sales AS (
+SELECT
+s.Store,
+s.Date,
 
+CASE
+WHEN
+ISNULL(f.MarkDown1, 0) > 0 OR
+ISNULL(f.MarkDown2, 0) > 0 OR
+ISNULL(f.MarkDown3, 0) > 0 OR
+ISNULL(f.MarkDown4, 0) > 0 OR
+ISNULL(f.MarkDown5, 0) > 0
+THEN 'Markdown Activity'
+ELSE 'No Markdown Activity'
+END AS Markdown_Status,
 
+SUM(s.Weekly_Sales) AS Total_Weekly_Sales
 
+FROM sales AS s
+INNER JOIN features AS f
+ON s.Store = f.Store
+AND s.Date = f.Date
+
+GROUP BY
+s.Store,
+s.Date,
+CASE
+WHEN
+ISNULL(f.MarkDown1, 0) > 0 OR
+ISNULL(f.MarkDown2, 0) > 0 OR
+ISNULL(f.MarkDown3, 0) > 0 OR
+ISNULL(f.MarkDown4, 0) > 0 OR
+ISNULL(f.MarkDown5, 0) > 0
+THEN 'Markdown Activity'
+ELSE 'No Markdown Activity'
+END
+)
+
+SELECT
+Markdown_Status,
+COUNT(*) AS Store_Weeks,
+CAST(SUM(Total_Weekly_Sales) AS DECIMAL(18,2)) AS Total_Sales,
+CAST(AVG(Total_Weekly_Sales) AS DECIMAL(18,2)) AS Avg_Weekly_Sales
+FROM Markdown_Weekly_Sales
+GROUP BY Markdown_Status
+ORDER BY Markdown_Status;
 ```
 
 **29. Which markdown variable appears to have the strongest relationship with weekly sales?**
 
 ```sql
+SELECT
+    s.Store,
+    s.Date,
 
+    CAST(SUM(s.Weekly_Sales) AS DECIMAL(18,2)) AS Weekly_Sales,
 
+    f.MarkDown1,
+    f.MarkDown2,
+    f.MarkDown3,
+    f.MarkDown4,
+    f.MarkDown5
 
+FROM sales AS s
+
+INNER JOIN features AS f
+    ON s.Store = f.Store
+    AND s.Date = f.Date
+
+GROUP BY
+    s.Store,
+    s.Date,
+    f.MarkDown1,
+    f.MarkDown2,
+    f.MarkDown3,
+    f.MarkDown4,
+    f.MarkDown5
+
+ORDER BY
+    s.Store,
+    s.Date
 ```
 
 **30. How do temperature and fuel price changes relate to weekly sales?**
 
 ```sql
+-- 1. Temporary table yaratmaq
+SELECT
+s.Store,
+s.Date,
 
+CASE
+WHEN f.Temperature < 30 THEN 'Very Cold'
+WHEN f.Temperature < 40 THEN 'Cold'
+WHEN f.Temperature < 50 THEN 'Cool'
+WHEN f.Temperature < 60 THEN 'Mild'
+WHEN f.Temperature < 70 THEN 'Warm'
+ELSE 'Hot'
+END AS Temperature_Category,
+
+CASE
+WHEN f.Fuel_Price < 2.50 THEN 'Low'
+WHEN f.Fuel_Price < 3.00 THEN 'Moderate'
+WHEN f.Fuel_Price < 3.50 THEN 'High'
+WHEN f.Fuel_Price < 4.00 THEN 'Very High'
+ELSE 'Extremely High'
+END AS Fuel_Price_Category,
+
+SUM(s.Weekly_Sales) AS Weekly_Sales
+
+INTO #Total
+
+FROM sales AS s
+INNER JOIN features AS f
+ON s.Store = f.Store
+AND s.Date = f.Date
+
+GROUP BY
+s.Store,
+s.Date,
+CASE
+WHEN f.Temperature < 30 THEN 'Very Cold'
+WHEN f.Temperature < 40 THEN 'Cold'
+WHEN f.Temperature < 50 THEN 'Cool'
+WHEN f.Temperature < 60 THEN 'Mild'
+WHEN f.Temperature < 70 THEN 'Warm'
+ELSE 'Hot'
+END,
+CASE
+WHEN f.Fuel_Price < 2.50 THEN 'Low'
+WHEN f.Fuel_Price < 3.00 THEN 'Moderate'
+WHEN f.Fuel_Price < 3.50 THEN 'High'
+WHEN f.Fuel_Price < 4.00 THEN 'Very High'
+ELSE 'Extremely High'
+END;
+
+
+-- 2. Temperature Analysis
+SELECT
+Temperature_Category,
+COUNT(*) AS Store_Week,
+CAST(AVG(Weekly_Sales) AS DECIMAL(18,2)) AS Avg_Sales,
+CAST(SUM(Weekly_Sales) AS DECIMAL(18,2)) AS Total_Sales
+FROM #Total
+GROUP BY Temperature_Category
+ORDER BY MIN(
+CASE Temperature_Category
+WHEN 'Very Cold' THEN 1
+WHEN 'Cold' THEN 2
+WHEN 'Cool' THEN 3
+WHEN 'Mild' THEN 4
+WHEN 'Warm' THEN 5
+WHEN 'Hot' THEN 6
+END
+);
+
+
+-- 3. Fuel Price Analysis
+SELECT
+Fuel_Price_Category,
+COUNT(*) AS Store_Week,
+CAST(AVG(Weekly_Sales) AS DECIMAL(18,2)) AS Avg_Sales,
+CAST(SUM(Weekly_Sales) AS DECIMAL(18,2)) AS Total_Sales
+FROM #Total
+GROUP BY Fuel_Price_Category
+ORDER BY MIN(
+CASE Fuel_Price_Category
+WHEN 'Low' THEN 1
+WHEN 'Moderate' THEN 2
+WHEN 'High' THEN 3
+WHEN 'Very High' THEN 4
+WHEN 'Extremely High' THEN 5
+END
+);
+
+
+-- 4. Temporary table silmək
+DROP TABLE #Total;
 
 
 ```
